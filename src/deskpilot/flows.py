@@ -97,6 +97,13 @@ class Runner:
             if len(step) != 1:
                 raise ValueError("One operation per step")
             key, value = next(iter(step.items()))
+            if self.backend.name == "browser" and key != "wait":
+                from .browser import validate
+
+                if key != "web" or not isinstance(value, dict):
+                    raise ValueError("Expected web step")
+                validate(value)
+                continue
             if key == "wait" and isinstance(value, (float, int)) and 0 <= value <= 60:
                 continue
             if (
@@ -135,7 +142,9 @@ class Runner:
                 for step in steps:
                     if self.cancel.is_set():
                         break
-                    if "line" in step:
+                    if "web" in step:
+                        await self.backend.call("web", **step["web"])
+                    elif "line" in step:
                         result = await self.backend.call("act", lines=[step["line"]])
                         if not result:
                             raise RuntimeError("Action not confirmed")

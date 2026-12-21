@@ -1,15 +1,16 @@
-# MCP 工具参考 · P6
+# MCP 工具参考 · P7
 
 [首页](../README.md) · [工作流](workflows.md) · [注册源码](../src/deskpilot/server.py)
 
-服务通过 stdio 运行。先查询 `computer_info`，再决定是否需要绑定应用。下表列出每种启动配置实际注册的工具；所有配置合计有 15 个不同工具名。
+服务通过 stdio 运行。先查询 `computer_info`，再决定是否需要绑定应用。下表列出每种启动配置实际注册的工具；所有配置合计有 16 个不同工具名。
 
 | 启动参数 | 数量 | 能力 |
 | --- | ---: | --- |
 | `--backend sandbox` 或不传参数 | 7 | 通用工具 |
-| `--backend sandbox --switchable` | 13 | 通用、原生查询、动态绑定；起始为模拟器 |
+| `--backend sandbox --switchable` | 14 | 通用、浏览器、原生查询、动态绑定；起始为模拟器 |
 | `--backend native --pid 1234` | 12 | 通用、原生查询；PID 替换为实际值 |
-| `--backend native --app com.google.Chrome --switchable` | 13 | 启动时按名称或 bundle ID 解析唯一进程，可切换 |
+| `--backend native --app com.google.Chrome --switchable` | 14 | 启动时按名称或 bundle ID 解析唯一进程，可切换 |
+| `--backend browser --profile shopping` | 8 | 通用及浏览器；加 --switchable 为 14 |
 | `--backend freefall` | 9 | 通用、Freefall 委派；独立服务 |
 
 ## 通用工具
@@ -26,12 +27,16 @@
 
 裁剪示例：`{"crop":[100,60,400,200]}`。局部点 (20,30) 对应完整 JPEG 的 (120,90)。坐标点击始终使用完整 JPEG 像素。裁剪减少返回的图像区域，后端仍先取得完整帧。
 
+## 浏览器
+
+`computer_bind(mode="browser", profile="shopping", headed=false)` 切换到独立浏览器，第一次网页操作时启动。用 `computer_browser` 操作 DOM，或将 web 步骤交给工作流；此后端不执行 computer_act 和语音的桌面命令。见[参数及示例](browser.md)。
+
 ## 原生查询与动态绑定
 
 | 工具 | 用法 |
 | --- | --- |
 | `computer_apps` | 列出运行中的应用名、bundle 和 PID，可在动态模式的 sandbox 中调用。 |
-| `computer_bind` | 仅动态模式。`{"mode":"native","app":"Google Chrome"}` 或指定 pid，二选一。`{"mode":"sandbox"}` 重置。先结束录制和工作流。 |
+| `computer_bind` | 仅动态模式。浏览器用 `{"mode":"browser","profile":"demo"}`；切出浏览器会关闭该实例。`{"mode":"native","app":"Google Chrome"}` 或指定 pid，二选一。`{"mode":"sandbox"}` 重置。先结束录制和工作流。 |
 | `computer_context` | 无参列窗口和标签。`window` 是当前列表的零基序号，会尝试置前并限定扫描；`tab` 用唯一标题切换。切换后再查询 selected。重新绑定解除窗口限定。 |
 | `computer_elements` | `query=""` 按标题、角色或 ID 忽略大小写过滤；`offset=0`、`limit=200`，最多 1000。每次调用重新扫描。 |
 | `computer_tree` | 指定 `id`，关系 `relation` 取 ancestors（默认）、children、descendants、siblings。复用上次扫描；offset 默认 0，limit 默认 50、最高 500。返回 items、total、truncated。 |

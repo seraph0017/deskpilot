@@ -20,6 +20,8 @@ class Routines:
 
     def scope(self):
         b = self.runner.backend
+        if b.name == "browser":
+            return [b.name, b.profile]
         if b.name == "native":
             return [
                 b.name,
@@ -91,7 +93,22 @@ class Routines:
                 data["next"] = 0
             for i in range(data["next"], len(data["steps"])):
                 step = data["steps"][i]
-                data["pending"] = "line" in step or "click" in step
+                data["pending"] = (
+                    "line" in step
+                    or "click" in step
+                    or (
+                        "web" in step
+                        and step["web"]["action"]
+                        not in (
+                            "verify",
+                            "verify_checked",
+                            "read",
+                            "snapshot",
+                            "wait",
+                            "tabs",
+                        )
+                    )
+                )
                 self.save(path, data)
                 result = await self.runner.run([step])
                 if result["status"] == "stopped" and not result["steps"]:

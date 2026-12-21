@@ -7,6 +7,7 @@
 | 文件 | 职责 |
 | --- | --- |
 | [server.py](../src/deskpilot/server.py) | stdio 服务、参数、工具注册和裁剪 |
+| [browser.py](../src/deskpilot/browser.py) | Playwright、独立配置、DOM 和标签页 |
 | [backends.py](../src/deskpilot/backends.py) | 进程内编辑器与 Freefall 本地协议 |
 | [native.py](../src/deskpilot/native.py) | 进程绑定、控件树、窗口、截图与输入 |
 | [flows.py](../src/deskpilot/flows.py) | 中文指令、转录、步骤调度和断言 |
@@ -44,10 +45,23 @@ Chrome 验收使用独立临时配置和本地 HTML，会启动浏览器窗口�
 
 check_chrome 检查 Cmd+A、reveal、页面滚动和目标位置。后台投递曾出现未生效，需看实际回读。check_p6 通过 MCP 验证双标签切换、行关系及同名规格隔离。可选 Freefall Hub 测试见[调研说明](../research/README.md)。
 
+## P7 双引擎验证
+
+安装 Google Chrome 后，在仓库根目录执行以下命令。默认测试不会打开可见窗口；第二条命令会打开独立窗口，再用无头进程读回状态。
+
+```sh
+.venv/bin/python scripts/check_browser.py
+.venv/bin/python scripts/check_browser.py --headed
+```
+
+[验收脚本](../scripts/check_browser.py)使用本地 HTTP 页面、临时 HOME 和两个独立 MCP 进程，验证中文表单、同名复选框、批量读取、截图、标签切换、配置隔离与持久化。它只保存测试标记，不验证第三方网站登录策略。
+
 ## 故障定位
 
 | 现象 | 检查 |
 | --- | --- |
+| 看不到 computer_browser | 检查服务是否为 browser 或 --switchable 模式；同步依赖并重启 Codex |
+| Chrome 启动失败 | 确认已安装 Google Chrome，同一 profile 未被其他实例占用 |
 | 只有 7 个工具 | 纯 sandbox 正常；需要绑定时检查注册参数并重启旧进程 |
 | 应用名重复 | computer_apps 确认正确 PID 后绑定 |
 | 找到控件但无法再次使用编号 | 扫描后临时编号过期；重新 find，避免直接使用上一次的编号 |

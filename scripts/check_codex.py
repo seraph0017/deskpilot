@@ -28,7 +28,15 @@ async def check():
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         await client.initialize()
         names = {tool.name for tool in (await client.list_tools()).tools}
-        if not {"computer_bind", "computer_apps", "computer_elements"} <= names:
+        if (
+            not {
+                "computer_bind",
+                "computer_apps",
+                "computer_elements",
+                "computer_browser",
+            }
+            <= names
+        ):
             raise RuntimeError("Missing dynamic tools")
         print("Discovered", len(names), "tools including native binding")
         info = await client.call_tool("computer_info", {})

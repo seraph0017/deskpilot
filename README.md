@@ -1,20 +1,21 @@
 # DeskPilot
 
-DeskPilot 让 Codex 通过本地 MCP 服务观察 macOS 窗口、定位控件、执行动作并核对结果。当前里程碑 **P6**，Python 包版本 **0.1.0**。文档更新：2026-12-20。
+DeskPilot 让 Codex 通过本地 MCP 服务调用 Native 操作 macOS 桌面软件，或通过 Playwright 在独立 Chrome 中按 DOM 定位、填表与核对结果。当前里程碑 **P7**，Python 包版本 **0.1.0**。文档更新：2026-12-21。
 
 | 目标 | 入口 |
 | --- | --- |
+| 无头 Chrome、登录与 DOM 工作流 | [浏览器引擎](docs/browser.md) |
 | 从零运行，验证 Codex 接入 | 下方快速开始 |
 | 查参数、控件状态和窗口绑定 | [MCP 工具参考](docs/mcp.md) |
 | 按商品行定位、录制与断点续跑 | [工作流实战](docs/workflows.md) |
 | 测试、目录结构和常见错误 | [开发与验收](docs/verification.md) |
-| 了解历史与可选执行后端 | [P5 计划与交付](docs/plans/2026-12-19-p5.md) · [Freefall 调研](research/README.md) |
+| 了解历史与可选执行后端 | [P0–P7 交付记录](docs/plans/2026-12-19-p5.md) · [Freefall 调研](research/README.md) |
 
 ## 快速开始
 
 项目仓库：[seraph0017/deskpilot](https://github.com/seraph0017/deskpilot) · [报告问题](https://github.com/seraph0017/deskpilot/issues)
 
-在 macOS 上准备 Git、uv 和 Codex CLI。项目声明 Python ≥3.11，以下命令使用 3.12。首次安装先克隆项目：
+在 macOS 上准备 Git、uv 和 Codex CLI。使用 Browser 时还需安装 Google Chrome。项目声明 Python ≥3.11，以下命令使用 3.12。首次安装先克隆项目：
 
 ```sh
 git clone https://github.com/seraph0017/deskpilot.git
@@ -36,7 +37,29 @@ codex mcp get deskpilot
 
 默认模拟器为 640×360，编辑区是 (24,64) 到 (616,320)。退出服务或重新绑定 sandbox 会清空编辑器。`--switchable` 允许调用者显式绑定真实应用。只做模拟时删除该参数；此时专门验证动态配置的 check_codex.py 会报告参数不匹配。
 
-## 连接真实应用
+## 选用浏览器还是桌面？
+
+| 任务 | 入口 | 使用的环境 |
+| --- | --- | --- |
+| 网页检索、表单、批量提取 | Browser · `computer_browser` | 独立 Chrome 配置，默认无头 |
+| 操作已打开的 Chrome、微信或嘉立创 | Native · `computer_elements` 和 `computer_act` | 当前桌面进程，依赖 macOS 辅助功能 |
+| 试跑指令和工作流 | Sandbox | 进程内模拟编辑器 |
+
+### 用 Browser 做第一次验证
+
+先运行本地测试，无需登录网站：
+
+```sh
+.venv/bin/python scripts/check_browser.py
+```
+
+测试使用本地页面与临时配置，验证表单、标签、截图和跨进程状态保留。也可在动态模式下对 Codex 说：
+
+> 使用 DeskPilot 的 browser 后端和 demo 配置，无头打开 https://example.com/，读取 h1 标题，结束后切回 sandbox。
+
+Browser 不继承日常 Chrome 的登录状态。使用独立账号前，请阅读[首次登录与配置隔离](docs/browser.md)。
+
+### 用 Native 连接已有应用
 
 先给实际运行服务的宿主授予辅助功能和屏幕录制权限。用 `computer_apps` 查询应用，再按唯一名称或 PID 绑定。第一次建议只读：
 
@@ -64,7 +87,7 @@ uv sync --locked --python 3.12
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-重启 Codex 以加载更新。仓库路径变更时，请重新注册 MCP，因为启动命令使用绝对路径。
+从 P6 升级时，已有的 `--backend sandbox --switchable` 注册可以沿用。重启 Codex 后运行 `.venv/bin/python scripts/check_codex.py`，应发现 14 个工具，包括 `computer_browser`。仓库路径变更时，请重新注册 MCP，因为启动命令使用绝对路径。
 
 ## 来源与许可
 
