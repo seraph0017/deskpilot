@@ -2,6 +2,8 @@
 
 [首页](../README.md) · [MCP 参考](mcp.md) · [工作流](workflows.md)
 
+先阅读[贡献指南](../AGENTS.md)。以下命令从仓库根目录执行；只改文档时先检查链接、示例与工具注册表。
+
 ## 代码入口
 
 | 文件 | 职责 |
@@ -80,4 +82,4 @@ check_chrome 检查 Cmd+A、reveal、页面滚动和目标位置。后台投递�
 .venv/bin/python scripts/check_goals.py
 ```
 
-运行 `.venv/bin/python scripts/check_goals.py`，用本地页面验证独立 Worker、双路读取、草稿值、邻行和未提交标志及 SQLite 证据。运行 unittest 覆盖模拟回执丢失、计划约束与资源冲突。真实平台的服务器提交需另行验收。
+该脚本用本地页面验证独立 Worker、双路读取、草稿值、邻行和未提交标志及 SQLite 证据。运行 unittest 覆盖模拟回执丢失、计划约束与资源冲突。真实平台的服务器提交需另行验收。

@@ -49,9 +49,11 @@
 ]}
 ```
 
-web 步骤使用 Playwright 自身的等待机制；workflow 的 retries 不会重复发送浏览器动作。需要读取结果时单独调用 computer_browser。computer_stop 在步骤之间生效，不能撤销已提交的操作。浏览器工作流可录制，明文保存 URL 和填写参数，恢复时检查配置名，不恢复业务页面；先核对账号、网址和页面状态再续跑。
+web 步骤使用 Playwright 自身的等待机制；workflow 的 retries 不会重复发送浏览器动作。直接调用 computer_browser 可立即取得单次读数；在工作流中则从 [observations](workflows.md#网页任务如何选择步骤) 读取。computer_stop 在步骤之间生效，不能撤销已提交的操作。浏览器工作流可录制，明文保存 URL 和填写参数，恢复时检查配置名，不恢复业务页面；先核对账号、网址和页面状态再续跑。
 
 ## 结构化读取
+
+以下为 `computer_browser` 参数。示例假设页面有 120 行，`#loaded` 表示加载完成；实际页面需替换选择器和预期数量。若业务允许空列表，省略固定的 `expected_count` 或设为 0 并提供可靠的空态标记。
 
 ```json
 {"action":"extract","css":"tr","fields":{"sku":"td:first-child","variant":"td:nth-child(2)"},"ready":"#loaded","empty":"#no-results","limit":20,"expected_count":120}

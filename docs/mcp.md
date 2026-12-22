@@ -22,7 +22,7 @@
 | `computer_act` | `lines` 为 1–16 条单行指令，每条最多 4096 字符。confirmed 表示后端确认，批次可能部分执行。 |
 | `computer_stop` | 请求停止当前任务，工作流在步骤间响应。已发生的动作保留。 |
 | `computer_voice` | `text` 为中文转录，原生点击或输入指定 `target` 控件 ID。示例：点击输入框、输入测试、点击按钮、停止。可执行命令取决于后端。 |
-| `computer_workflow` | `steps`、`retries=3`、`delay=0`。返回状态、完成步数、observations 和 verification。 |
+| `computer_workflow` | `steps`、`retries=3`、`delay=0`。返回 status、steps、observations 和 verification。completed 仅表示步骤执行完毕。 |
 | `computer_routine` | `action`、可选 `name` 和 `steps`。录制、保存及续跑见[实战](workflows.md)。 |
 
 裁剪示例：`{"crop":[100,60,400,200]}`。局部点 (20,30) 对应完整 JPEG 的 (120,90)。坐标点击始终使用完整 JPEG 像素。Browser 直接截取目标区域；其他后端由服务端裁剪完整帧。
@@ -55,6 +55,8 @@
 `computer_run_task(text)` 返回 task_id；`computer_task_status(task_id)` 查询 outcome。运行中可能为 null；needs_input 要求用户补充信息，completed 和 stopped 分别表示完成与停止。按[调研说明](../research/README.md)连接。
 
 ## P8 目标与调度
+
+动态模式注册 18 个工具，但可用操作取决于当前绑定。先用 `computer_info` 检查 backend；`computer_route` 只返回建议，并不代替 `computer_bind`。
 
 | 工具 | 输入与行为 |
 | --- | --- |

@@ -9,6 +9,7 @@ DeskPilot 让 Codex 通过本地 MCP 服务调用 Native 操作 macOS 桌面软�
 | 从零运行，验证 Codex 接入 | 下方快速开始 |
 | 查参数、控件状态和窗口绑定 | [MCP 工具参考](docs/mcp.md) |
 | 按商品行定位、录制与断点续跑 | [工作流实战](docs/workflows.md) |
+| 参与开发、提交变更 | [贡献指南](AGENTS.md) |
 | 测试、目录结构和常见错误 | [开发与验收](docs/verification.md) |
 | 了解历史与可选执行后端 | [P0–P8 交付记录](docs/plans/2026-12-19-p5.md) · [Freefall 调研](research/README.md) |
 
@@ -39,6 +40,8 @@ codex mcp get deskpilot
 默认模拟器为 640×360，编辑区是 (24,64) 到 (616,320)。退出服务或重新绑定 sandbox 会清空编辑器。`--switchable` 允许调用者显式绑定真实应用。只做模拟时删除该参数；此时专门验证动态配置的 check_codex.py 会报告参数不匹配。
 
 ## P8：从执行步骤到验收目标
+
+第一次体验可以在空白模拟器里运行[三步草稿示例](docs/goals.md#模拟器验收)。它依次聚焦、输入、核对全文，不需要浏览器、模型密钥或桌面权限。
 
 - 执行一次操作用 `computer_workflow`。返回 `completed` 表示步骤跑完；读取结果缺失或截断时检查 `verification` 和 `observations`。
 - 需要证明目标达成时，用 [computer_goal](docs/goals.md) 提交依赖、要求和断言。只有全部要求通过核验才返回 `verified`。写入回执不确定时先复核，不自动重放。

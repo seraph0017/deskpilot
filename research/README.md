@@ -2,7 +2,7 @@
 
 [DeskPilot 首页](../README.md) · [参考源码](freefall/README.md) · [MIT 许可](freefall/LICENSE) · [原始基准](freefall/BENCHMARKS.md)
 
-目录 `research/freefall/` 保存 Git 版本 `67d3757` 的[上游快照](https://github.com/walidboulanouar/freefall/tree/67d3757)。上游安装、模型与基准说明仅适用于参考项目。DeskPilot 的 Sandbox 和 Native 独立运行，Freefall 是可选的第三种后端。
+目录 `research/freefall/` 保存 Git 版本 `67d3757` 的[上游快照](https://github.com/walidboulanouar/freefall/tree/67d3757)。上游安装、模型与基准说明仅适用于参考项目。DeskPilot 的 Sandbox、Native 和 Browser 均可独立运行。Freefall 是可选的委派后端，不需要为 P8 目标验收安装它。
 
 | 研究对象 | 结论 |
 | --- | --- |
@@ -12,6 +12,8 @@
 | [控制协议](freefall/src/freefall/server/__init__.py) | Unix socket 单行 JSON，返回 value、error 或 offline。 |
 
 ## 可选接入
+
+Freefall 使用 `computer_run_task` 和 `computer_task_status`，不注册 `computer_goal`。如需本地 SQLite 证据账本，请选择 [目标运行时](../docs/goals.md) 支持的后端。
 
 先按上游说明启动 Brain 并连接一个客户端，首次选择 Dry-run。然后在 DeskPilot 仓库根目录注册独立服务：
 

@@ -34,7 +34,10 @@
 
 ## 网页任务如何选择步骤
 
-Browser 用 [web 步骤](browser.md)按 DOM 定位，Native 用下方的辅助功能控件查找。两者不能在同一个工作流中混用。浏览器的 `read` 结果需要直接调用 `computer_browser` 获取；工作流只返回状态与完成步数。
+Browser 用 [web 步骤](browser.md)按 DOM 定位，Native 用下方的辅助功能控件查找。两者不能在同一个工作流中混用。P8 会把 `read`、`extract`、`snapshot` 和 `tabs` 的结果放入 `observations`。每项的 `step` 是从 1 开始的步骤号，`data` 是原始结果。
+
+- `verification=incomplete`：检查截断、缺失字段、加载状态或未确认的空列表，再决定是否补读。
+- `verification=unchecked`：未检测到上述不完整信号，不代表目标已验证。需要逐项验收时改用 [computer_goal](goals.md)。
 
 ## Native 示例：两行商品都有 Blue 时
 
