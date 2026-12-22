@@ -84,7 +84,7 @@ class Runner:
             pass
         return self.cancel.is_set()
 
-    async def run(self, steps, retries=3, delay=0):
+    def validate_steps(self, steps, retries=3, delay=0):
         if self.busy:
             raise RuntimeError("Workflow busy")
         if (
@@ -134,16 +134,35 @@ class Runner:
                     raise ValueError("check requires selected boolean")
                 continue
             raise ValueError("Invalid step")
+
+    async def run(self, steps, retries=3, delay=0):
+        self.validate_steps(steps, retries, delay)
         self.busy = True
         self.cancel.clear()
         completed = 0
+        observations = []
+        incomplete = False
         try:
             if not await self.pause(delay):
                 for step in steps:
                     if self.cancel.is_set():
                         break
                     if "web" in step:
-                        await self.backend.call("web", **step["web"])
+                        out = await self.backend.call("web", **step["web"])
+                        if step["web"]["action"] in (
+                            "read",
+                            "extract",
+                            "snapshot",
+                            "tabs",
+                        ):
+                            observations.append({"step": completed + 1, "data": out})
+                            incomplete |= bool(
+                                out.get("verification")
+                                in ("partial", "unverified", "incomplete")
+                                or out.get("truncated")
+                                or out.get("count") == 0
+                                and not out.get("empty_confirmed")
+                            )
                     elif "line" in step:
                         result = await self.backend.call("act", lines=[step["line"]])
                         if not result:
@@ -185,6 +204,8 @@ class Runner:
             return {
                 "status": "stopped" if self.cancel.is_set() else "completed",
                 "steps": completed,
+                "observations": observations,
+                "verification": "incomplete" if incomplete else "unchecked",
             }
         finally:
             self.busy = False

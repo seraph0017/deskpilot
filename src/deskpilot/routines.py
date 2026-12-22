@@ -103,6 +103,8 @@ class Routines:
                             "verify",
                             "verify_checked",
                             "read",
+                            "extract",
+                            "verify_value",
                             "snapshot",
                             "wait",
                             "tabs",

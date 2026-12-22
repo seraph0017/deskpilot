@@ -34,6 +34,10 @@ async def check():
                 "computer_apps",
                 "computer_elements",
                 "computer_browser",
+                "computer_goal",
+                "computer_route",
+                "computer_batch",
+                "computer_advice",
             }
             <= names
         ):

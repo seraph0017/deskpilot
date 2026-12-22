@@ -27,6 +27,8 @@ class Stdio(unittest.IsolatedAsyncioTestCase):
             }
             if backend == "freefall":
                 expected.update({"computer_run_task", "computer_task_status"})
+            else:
+                expected.add("computer_goal")
             self.assertEqual(names, expected)
             info = await client.call_tool("computer_info", {})
             self.assertEqual(info.structuredContent["backend"], backend)

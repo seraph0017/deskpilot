@@ -1,15 +1,16 @@
 # DeskPilot
 
-DeskPilot 让 Codex 通过本地 MCP 服务调用 Native 操作 macOS 桌面软件，或通过 Playwright 在独立 Chrome 中按 DOM 定位、填表与核对结果。当前里程碑 **P7**，Python 包版本 **0.1.0**。文档更新：2026-12-21。
+DeskPilot 让 Codex 通过本地 MCP 服务调用 Native 操作 macOS 桌面软件，或通过 Playwright 在独立 Chrome 中按 DOM 定位、填表与核对结果。当前里程碑 **P8**，Python 包版本 **0.1.0**。文档更新：2026-12-22。
 
 | 目标 | 入口 |
 | --- | --- |
+| 目标验收、断点复核与并发读取 | [目标运行时](docs/goals.md) |
 | 无头 Chrome、登录与 DOM 工作流 | [浏览器引擎](docs/browser.md) |
 | 从零运行，验证 Codex 接入 | 下方快速开始 |
 | 查参数、控件状态和窗口绑定 | [MCP 工具参考](docs/mcp.md) |
 | 按商品行定位、录制与断点续跑 | [工作流实战](docs/workflows.md) |
 | 测试、目录结构和常见错误 | [开发与验收](docs/verification.md) |
-| 了解历史与可选执行后端 | [P0–P7 交付记录](docs/plans/2026-12-19-p5.md) · [Freefall 调研](research/README.md) |
+| 了解历史与可选执行后端 | [P0–P8 交付记录](docs/plans/2026-12-19-p5.md) · [Freefall 调研](research/README.md) |
 
 ## 快速开始
 
@@ -36,6 +37,15 @@ codex mcp get deskpilot
 > 使用 DeskPilot，先确认当前是 sandbox，再点击 (120,90)，输入“你好，DeskPilot”，观察并核对文字。只操作模拟器。
 
 默认模拟器为 640×360，编辑区是 (24,64) 到 (616,320)。退出服务或重新绑定 sandbox 会清空编辑器。`--switchable` 允许调用者显式绑定真实应用。只做模拟时删除该参数；此时专门验证动态配置的 check_codex.py 会报告参数不匹配。
+
+## P8：从执行步骤到验收目标
+
+- 执行一次操作用 `computer_workflow`。返回 `completed` 表示步骤跑完；读取结果缺失或截断时检查 `verification` 和 `observations`。
+- 需要证明目标达成时，用 [computer_goal](docs/goals.md) 提交依赖、要求和断言。只有全部要求通过核验才返回 `verified`。写入回执不确定时先复核，不自动重放。
+- [结构化读取](docs/browser.md)支持字段选择、分页及空态判断。公开页面可用 `computer_batch` 并发读取。Chrome 是结果来源，Obscura 只做可选对照。
+- `computer_route` 提供引擎选择建议，`computer_advice` 可接本地模型。两者都不自动切换账号或执行模型输出。
+
+已有 P7 用户可以直接看[升级步骤](#更新已有安装)。无需部署虚拟机、Obscura 或本地模型即可使用目标验收。
 
 ## 选用浏览器还是桌面？
 
@@ -87,7 +97,7 @@ uv sync --locked --python 3.12
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-从 P6 升级时，已有的 `--backend sandbox --switchable` 注册可以沿用。重启 Codex 后运行 `.venv/bin/python scripts/check_codex.py`，应发现 14 个工具，包括 `computer_browser`。仓库路径变更时，请重新注册 MCP，因为启动命令使用绝对路径。
+从 P6 或 P7 升级时，已有的 `--backend sandbox --switchable` 注册可以沿用。重启 Codex 后运行 `.venv/bin/python scripts/check_codex.py`，应发现 18 个工具，包括 `computer_browser`。仓库路径变更时，请重新注册 MCP，因为启动命令使用绝对路径。
 
 ## 来源与许可
 

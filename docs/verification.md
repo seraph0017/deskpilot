@@ -6,6 +6,9 @@
 
 | 文件 | 职责 |
 | --- | --- |
+| [runtime.py](../src/deskpilot/runtime.py) | 计划校验、运行账本、复核和重规划 |
+| [pool.py](../src/deskpilot/pool.py) · [worker.py](../src/deskpilot/worker.py) | 只读批次、对照结果与独立工作进程 |
+| [models.py](../src/deskpilot/models.py) | 按角色筛选本地建议模型 |
 | [server.py](../src/deskpilot/server.py) | stdio 服务、参数、工具注册和裁剪 |
 | [browser.py](../src/deskpilot/browser.py) | Playwright、独立配置、DOM 和标签页 |
 | [backends.py](../src/deskpilot/backends.py) | 进程内编辑器与 Freefall 本地协议 |
@@ -70,3 +73,11 @@ check_chrome 检查 Cmd+A、reveal、页面滚动和目标位置。后台投递�
 | 校验失败或结果不明 | 重新观察，检查 pending 和当前业务状态，避免重复操作 |
 
 2026-12-19 P6 验收范围：14 项自动化测试、原生专用测试窗、临时 Chrome 双标签和双行示例。真实购物网站、跨多个窗口并发、真人麦克风和应用重启后的恢复不在这组验收内。
+
+## P8 目标验收
+
+```sh
+.venv/bin/python scripts/check_goals.py
+```
+
+运行 `.venv/bin/python scripts/check_goals.py`，用本地页面验证独立 Worker、双路读取、草稿值、邻行和未提交标志及 SQLite 证据。运行 unittest 覆盖模拟回执丢失、计划约束与资源冲突。真实平台的服务器提交需另行验收。

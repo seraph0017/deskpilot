@@ -2,6 +2,16 @@
 
 [首页](../README.md) · [工具参考](mcp.md) · [执行逻辑](../src/deskpilot/flows.py) · [保存逻辑](../src/deskpilot/routines.py)
 
+## 选择执行方式
+
+| 需求 | 工具 | 状态保存在何处 |
+| --- | --- | --- |
+| 单次指令序列 | computer_workflow | 当前调用，直接返回 observations |
+| 录制、复用或恢复已有模板 | computer_routine | 本机 JSON 文件 |
+| 有依赖、验收、重规划或写入复核的任务 | [computer_goal](goals.md) | SQLite 按 run_id 独立记录 |
+
+旧模板不会自动转换成目标任务。以下录制和断点说明仅适用于 computer_routine。
+
 ## 先运行一个模拟任务
 
 在空白 sandbox 调用 `computer_workflow`：
